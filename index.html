@@ -542,6 +542,168 @@
   }
   .reveal.visible { opacity: 1; transform: translateY(0); }
 
+  /* ===== LOGIN MODAL ===== */
+  .login-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .login-modal.open {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .login-modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .login-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .login-modal-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--charcoal);
+    margin: 0;
+  }
+  .login-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--gray);
+    transition: color 0.2s;
+  }
+  .login-modal-close:hover {
+    color: var(--charcoal);
+  }
+  .login-form-group {
+    margin-bottom: 18px;
+  }
+  .login-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--charcoal);
+  }
+  .login-form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--charcoal);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .login-form-group input:focus {
+    border-color: var(--red);
+  }
+  .login-form-group input::placeholder {
+    color: var(--light-gray);
+  }
+  .login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 24px;
+    font-size: 14px;
+  }
+  .login-remember input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--red);
+  }
+  .login-submit-btn {
+    width: 100%;
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .login-submit-btn:hover {
+    background: var(--red-dark);
+    box-shadow: 0 6px 20px rgba(200, 16, 46, 0.3);
+  }
+  .login-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  .login-footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--gray);
+  }
+  .login-footer a {
+    color: var(--red);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+  .login-footer a:hover {
+    color: var(--red-dark);
+  }
+  .login-error {
+    background: #FEE;
+    color: var(--red);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    display: none;
+    border-left: 4px solid var(--red);
+  }
+  .login-error.show {
+    display: block;
+  }
+  .login-success {
+    background: #EFF6FF;
+    color: #0369a1;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    display: none;
+    border-left: 4px solid #0369a1;
+  }
+  .login-success.show {
+    display: block;
+  }
+
   /* ===== MOBILE ===== */
   @media (max-width: 900px) {
     .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 36px; }
@@ -576,7 +738,7 @@
       <span>📞 1-800-RED-CROSS &nbsp;|&nbsp; ✉ info@bloodcenter.org</span>
     </div>
     <div style="display:flex;align-items:center;gap:16px;">
-      <a href="#">Donor Login</a>
+      <a href="#" onclick="openLoginModal(event)">Donor Login</a>
       <a href="#">Find a Drive</a>
       <div class="topbar-social">
         <a href="#" title="Facebook">f</a>
@@ -959,6 +1121,37 @@
   </div>
 </section>
 
+<!-- LOGIN MODAL -->
+<div class="login-modal" id="loginModal">
+  <div class="login-modal-content">
+    <div class="login-modal-header">
+      <h2>Donor Login</h2>
+      <button class="login-modal-close" onclick="closeLoginModal()">×</button>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-success" id="loginSuccess"></div>
+    <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+      <div class="login-form-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com" required>
+      </div>
+      <div class="login-form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+      </div>
+      <div class="login-remember">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe" style="margin: 0; cursor: pointer;">Remember me</label>
+      </div>
+      <button type="submit" class="login-submit-btn">Sign In</button>
+    </form>
+    <div class="login-footer">
+      <p>Don't have an account? <a href="#">Create one</a></p>
+      <p><a href="#">Forgot your password?</a></p>
+    </div>
+  </div>
+</div>
+
 <!-- FOOTER -->
 <footer>
   <div class="container">
@@ -1018,6 +1211,98 @@
   function toggleNav() {
     document.getElementById('navLinks').classList.toggle('open');
   }
+
+  // Login Modal Functions
+  function openLoginModal(e) {
+    if (e) e.preventDefault();
+    document.getElementById('loginModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLoginModal() {
+    document.getElementById('loginModal').classList.remove('open');
+    document.body.style.overflow = 'auto';
+    document.getElementById('loginForm').reset();
+    document.getElementById('loginError').classList.remove('show');
+    document.getElementById('loginSuccess').classList.remove('show');
+  }
+
+  // Handle Login Form Submit
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const rememberMe = document.getElementById('rememberMe').checked;
+    const loginError = document.getElementById('loginError');
+    const loginSuccess = document.getElementById('loginSuccess');
+    const submitBtn = document.querySelector('.login-submit-btn');
+
+    // Clear previous messages
+    loginError.classList.remove('show');
+    loginSuccess.classList.remove('show');
+
+    // Basic validation
+    if (!email || !password) {
+      loginError.textContent = 'Please enter both email and password.';
+      loginError.classList.add('show');
+      return;
+    }
+
+    if (password.length < 6) {
+      loginError.textContent = 'Password must be at least 6 characters.';
+      loginError.classList.add('show');
+      return;
+    }
+
+    // Simulate login (in real scenario, send to backend)
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Signing in...';
+
+    setTimeout(() => {
+      // Simulate success
+      loginSuccess.textContent = '✓ Login successful! Welcome back, ' + email + '!';
+      loginSuccess.classList.add('show');
+
+      // Store login info if remember me is checked
+      if (rememberMe) {
+        localStorage.setItem('donorEmail', email);
+        localStorage.setItem('rememberMe', 'true');
+      }
+
+      // Close modal after 2 seconds
+      setTimeout(() => {
+        closeLoginModal();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }, 2000);
+    }, 1500);
+  }
+
+  // Close modal when clicking outside
+  document.addEventListener('DOMContentLoaded', function() {
+    const loginModal = document.getElementById('loginModal');
+    loginModal.addEventListener('click', function(e) {
+      if (e.target === loginModal) {
+        closeLoginModal();
+      }
+    });
+
+    // Check if there's a remembered email
+    if (localStorage.getItem('rememberMe') === 'true') {
+      const savedEmail = localStorage.getItem('donorEmail');
+      if (savedEmail) {
+        document.getElementById('loginEmail').value = savedEmail;
+        document.getElementById('rememberMe').checked = true;
+      }
+    }
+  });
+
+  // Close modal with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLoginModal();
+    }
+  });
 
   // Scroll reveal
   const revealObserver = new IntersectionObserver((entries) => {
